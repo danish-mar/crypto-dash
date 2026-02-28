@@ -3,12 +3,17 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { Card } from "../ui/Card";
 import { StatCard } from "../ui/StatCard";
-import { Header } from "./Header";
+import Header from "./Header";
 import { Sidebar } from "./Sidebar";
 import { Coin, WatchlistItem, SortConfig, SortField, TabType } from "../../types";
-import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip } from "recharts";
+import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import { TrendingUp, Activity, ShieldCheck } from "lucide-react";
-
+import { motion } from "motion/react";
+import { MarketTable } from "../ui/MarketTable";
+import { WatchlistSidebar } from "../ui/WatchlistSidebar";
+import { TrendingView } from "../views/TrendingView";
+import { SettingsView } from "../views/SettingsView";
+import { ActivityView } from "../views/ActivityView";
 
 export default function Dashboard() {
   const queryClient = useQueryClient();
@@ -148,7 +153,7 @@ export default function Dashboard() {
                   </div>
 
                   {selectedCoinData && (
-                    <ResponsiveContainer width="100%" aspect={2.5}>
+                    <ResponsiveContainer width="100%" aspect={2.5} minWidth={1} minHeight={1}>
                       <AreaChart
                         data={(selectedCoinData.sparkline_in_7d?.price ?? []).map(
                           (p: number, i: number) => ({
@@ -183,7 +188,10 @@ export default function Dashboard() {
                             borderRadius: "8px",
                           }}
                           itemStyle={{ color: selectedCoinData?.price_change_percentage_24h >= 0 ? "#10b981" : "#ef4444" }}
-                          formatter={(value: number) => [`$${value.toLocaleString()}`, "Price"]}
+                          formatter={(value: any) => {
+                            const numValue = typeof value === 'number' ? value : Number(value);
+                            return [`$${numValue.toLocaleString()}`, "Price"]
+                          }}
                           labelFormatter={() => ""}
                         />
 
