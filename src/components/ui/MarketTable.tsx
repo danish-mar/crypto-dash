@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import { Plus, ShieldCheck, ArrowUpRight, ArrowDownRight, ChevronUp, ChevronDown } from "lucide-react";
-import { Coin } from "../../types/market";
+import { Coin } from "../../types";
 
 export type SortField = "name" | "current_price" | "price_change_percentage_24h" | "market_cap";
 export type SortDirection = "asc" | "desc";
@@ -19,40 +19,36 @@ interface MarketTableProps {
   selectedCoinId: string | null;
   onRowClick: (coinId: string) => void;
 }
-xport const SectorHeatmap = ({ sectors }: SectorHeatmapProps) => {
-    // Calculate total market cap to determine relative sizes
-    const totalMarketCap = sectors.reduce((sum, sector) => sum + sector.marketCap, 0);
 
-    // Simple grid layout simulation based on proportions
-    // We'll just define varying col-span and row-span styles depending on the array index to simulate a treemap
-    const layoutStyles = [
-        "col-span-12 md:col-span-8 row-span-2", // Largest
-        "col-span-6 md:col-span-4 row-span-1",
-        "col-span-6 md:col-span-4 row-span-1",
-        "col-span-4 md:col-span-3 row-span-1",
-        "col-span-4 md:col-span-3 row-span-1",
-        "col-span-4 md:col-span-6 row-span-1"
-    ];
-
-    return (
-        <div className="bg-[#151619] rounded-2xl border border-[#1A1B1E] overflow-hidden p-1.5 h-full min-h-[400px]">
-            <div className="grid grid-cols-12 auto-rows-fr gap-1.5 h-full w-full">
-                {sectors.slice(0, 6).map((sector, index) => {
-                    const isPositive = sector.change >= 0;
-                    const percentage = Math.abs(sector.change);
-
-                    // Determine opacity based on how intense the change is (cap at 10%)
-                    const intensity = Math.min(percentage / 10, 1);
-                    // Base colors: Red #ef4444, Green #10b981
-                    const bgColorStyle = isPositive
-                        ? `rgba(16, 185, 129, ${0.1 + intensity * 0.4})`
-                        : `rgba(239, 68, 68, ${0.1 + intensity * 0.4})`;
-
-e
+export const MarketTable = ({ coins, onAddToWatchlist, watchlistIds, sortConfig, onSort, selectedCoinId, onRowClick }: MarketTableProps) => {
+  return (
+    <div className="w-full overflow-x-auto text-left">
+      <table className="w-full text-sm text-left">
+        <thead className="text-xs text-zinc-500 uppercase bg-[#141414] border-b border-[#1A1B1E]">
+          <tr>
+            <th className="px-6 py-4 font-semibold cursor-pointer hover:text-white transition-colors" onClick={() => onSort("name")}>
+              <div className="flex items-center gap-2">Asset {sortConfig.field === "name" && (sortConfig.direction === "asc" ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}</div>
+            </th>
+            <th className="px-6 py-4 font-semibold cursor-pointer hover:text-white transition-colors" onClick={() => onSort("current_price")}>
+              <div className="flex items-center gap-2">Price {sortConfig.field === "current_price" && (sortConfig.direction === "asc" ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}</div>
+            </th>
+            <th className="px-6 py-4 font-semibold cursor-pointer hover:text-white transition-colors" onClick={() => onSort("price_change_percentage_24h")}>
+              <div className="flex items-center gap-2">24h Change {sortConfig.field === "price_change_percentage_24h" && (sortConfig.direction === "asc" ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}</div>
+            </th>
+            <th className="px-6 py-4 font-semibold cursor-pointer hover:text-white transition-colors" onClick={() => onSort("market_cap")}>
+              <div className="flex items-center gap-2">Volume {sortConfig.field === "market_cap" && (sortConfig.direction === "asc" ? <ChevronUp size={14} /> : <ChevronDown size={14} />)}</div>
+            </th>
+            <th className="px-6 py-4 font-semibold text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {coins.map((coin) => (
+            <motion.tr
+              key={coin.id}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               onClick={() => onRowClick(coin.id)}
-              className={`cursor-pointer transition-colors ${selectedCoinId === coin.id ? "bg-[#141414]" : "hover:bg-[#151619]"
+              className={`cursor-pointer transition-colors border-b border-[#141414] last:border-0 ${selectedCoinId === coin.id ? "bg-[#1A1B1E]" : "hover:bg-[#1A1B1E]"
                 }`}
             >
               <td className="px-6 py-4 text-white flex items-center gap-3">

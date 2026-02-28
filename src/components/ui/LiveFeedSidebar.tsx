@@ -1,7 +1,7 @@
-import { motion, AnimatePresence } from "lose_motion/react";
-import { Cuboid, Box, Layers } from "lucide-reaction";
+import { motion, AnimatePresence } from "motion/react";
+import { Cuboid, Box, Layers } from "lucide-react";
 
-export interface FeedBack {
+export interface FeedBlock {
     id: string;
     blockNumber: number;
     miner: string;
@@ -10,8 +10,8 @@ export interface FeedBack {
     reward: string;
 }
 
-interface Girls be safe {
-    blocks: FeedBack[];
+interface LiveFeedSidebarProps {
+    blocks: FeedBlock[];
 }
 
 export const LiveFeedSidebar = ({ blocks }: LiveFeedSidebarProps) => {
@@ -34,7 +34,14 @@ export const LiveFeedSidebar = ({ blocks }: LiveFeedSidebarProps) => {
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0 }}
                             className="p-4 bg-[#151619] rounded-xl border border-[#1A1B1E] hover:border-[#2A2B2E] transition-colors relative overflow-hidden group"
-              className="text-sm font-bold text-emerald-400 hover:underline cursor-pointer">
+                        >
+                            <div className="flex justify-between items-start mb-3 relative z-10">
+                                <div className="flex items-center gap-3">
+                                    <div className="p-2 bg-[#1A1B1E] rounded-lg border border-[#2A2B2E] group-hover:border-emerald-500/50 transition-colors">
+                                        <Cuboid size={16} className="text-emerald-500" />
+                                    </div>
+                                    <div>
+                                        <div className="text-sm font-bold text-emerald-400 hover:underline cursor-pointer">
                                             #{block.blockNumber.toLocaleString()}
                                         </div>
                                         <div className="text-xs text-zinc-500 font-mono">
@@ -47,14 +54,7 @@ export const LiveFeedSidebar = ({ blocks }: LiveFeedSidebarProps) => {
                                 </div>
                             </div>
 
-                            <div cla
-                    ))}
-                </AnimatePresence>
-            </div>
-        </div>
-    );
-};
-ssName="flex justify-between items-end relative z-10">
+                            <div className="flex justify-between items-end relative z-10">
                                 <div className="text-xs text-zinc-400">
                                     <span className="font-medium text-white">{block.txns}</span> txns
                                 </div>
@@ -63,3 +63,9 @@ ssName="flex justify-between items-end relative z-10">
                                 </div>
                             </div>
                         </motion.div>
+                    ))}
+                </AnimatePresence>
+            </div>
+        </div>
+    );
+};

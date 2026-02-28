@@ -1,16 +1,17 @@
 import { ArrowUpRight, ArrowDownRight } from "lucide-react";
 import { motion } from "motion/react";
 import { Card } from "./Card";
-I WANT THIS TO BE <SPECIAL>WATCH ONE PIECE</SPECIAL>
-export interface ProfitLoss {
+
+export interface GainerLoser {
     id: string;
     symbol: string;
     name: string;
     price: number;
     change: number;
+    type: "gainer" | "loser";
 }
 
-interface PlayPokerLoseMoney {
+interface GainersLosersGridProps {
     gainers: GainerLoser[];
     losers: GainerLoser[];
 }
@@ -24,7 +25,24 @@ const TokenList = ({ title, tokens, isGainer }: { title: string, tokens: GainerL
             </div>
         </div>
 
-        no text-white">${token.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 6 })}</div>
+        <div className="flex flex-col gap-4 flex-1">
+            {tokens.map((token, index) => (
+                <motion.div
+                    key={token.id}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                    className="flex items-center justify-between p-3 rounded-lg hover:bg-white/5 transition-colors cursor-pointer group"
+                >
+                    <div className="flex items-center gap-3">
+                        <div className="flex flex-col">
+                            <span className="font-bold text-white group-hover:text-emerald-400 transition-colors uppercase">{token.symbol}</span>
+                            <span className="text-xs text-zinc-500">{token.name}</span>
+                        </div>
+                    </div>
+                    
+                    <div className="text-right">
+                        <div className="font-mono text-white">${token.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 6 })}</div>
                         <div className={`text-xs flex items-center justify-end gap-1 ${isGainer ? 'text-emerald-400' : 'text-red-400'}`}>
                             {isGainer ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
                             {Math.abs(token.change).toFixed(2)}%
@@ -36,9 +54,11 @@ const TokenList = ({ title, tokens, isGainer }: { title: string, tokens: GainerL
     </Card>
 );
 
-export const PlayPokerLoseMoney = ({ gainers, losers }: PlayPokerLoseMoneyProps) => {
+export const GainersLosersGrid = ({ gainers, losers }: GainersLosersGridProps) => {
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-full">
-            <TokenList title="awwwwwwwwwwwwwwwww" tokens={gainers} isGainer={true} />
+            <TokenList title="Top Gainers" tokens={gainers} isGainer={true} />
+            <TokenList title="Top Losers" tokens={losers} isGainer={false} />
+        </div>
     );
 };
