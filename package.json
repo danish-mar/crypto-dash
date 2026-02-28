@@ -7,7 +7,9 @@
     "dev": "tsx server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "test": "jest"
+    "test": "jest",
+    "lint": "eslint src server.ts server",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "@tanstack/react-query": "^5.90.21",
