@@ -14,7 +14,7 @@ export interface WatchlistItem {
   name: string;
 }
 
-export type SortField = "market_cap" | "current_price" | "price_change_percentage_24h";
+export type SortField = "name" | "market_cap" | "current_price" | "price_change_percentage_24h";
 
 export interface SortConfig {
   field: SortField;
