@@ -1,3 +1,14 @@
+import { useState, useMemo, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import axios from "axios";
+import { Card } from "../ui/Card";
+import { StatCard } from "../ui/StatCard";
+import { Header } from "./Header";
+import { Sidebar } from "./Sidebar";
+import { Coin, WatchlistItem, SortConfig, SortField, TabType } from "../../types";
+import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip } from "recharts";
+import { TrendingUp, Activity, ShieldCheck } from "lucide-react";
+
 
 export default function Dashboard() {
   const queryClient = useQueryClient();
