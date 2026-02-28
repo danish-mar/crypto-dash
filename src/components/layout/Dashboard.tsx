@@ -15,8 +15,15 @@ import { TrendingView } from "../views/TrendingView";
 import { SettingsView } from "../views/SettingsView";
 import { ActivityView } from "../views/ActivityView";
 
+import { usePortfolio } from "../../hooks/usePortfolio";
+import { useSocket } from "../../hooks/useSocket";
+import { PortfolioView } from "../views/PortfolioView";
+import { MarketView } from "../views/MarketView";
+
 export default function Dashboard() {
   const queryClient = useQueryClient();
+  const { holdings, balance, trade, isTrading } = usePortfolio();
+  const { realtimeData } = useSocket();
 
   const [walletConnected, setWalletConnected] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -28,16 +35,19 @@ export default function Dashboard() {
     direction: "desc",
   });
 
-  // Fetch Market Data
-  const { data: coins = [] } = useQuery({
+  // Fetch Market Data (Initial/Fallback)
+  const { data: initialCoins = [] } = useQuery({
     queryKey: ["marketData"],
     queryFn: async () => {
-      const res = await axios.get("/api/market");
+      const res = await axios.get("/api/v1/market");
       return Array.isArray(res.data) ? res.data : [];
     },
     refetchOnWindowFocus: false,
     staleTime: 1000 * 60 * 5,
   });
+
+  // Use realtimeData if available, fallback to initialCoins
+  const coins = realtimeData.length > 0 ? realtimeData : initialCoins;
 
   // Set default selected coin
   useEffect(() => {
@@ -50,14 +60,14 @@ export default function Dashboard() {
   const { data: watchlist = [] } = useQuery({
     queryKey: ["watchlist"],
     queryFn: async () => {
-      const res = await axios.get("/api/watchlist");
+      const res = await axios.get("/api/v1/watchlist");
       return res.data as WatchlistItem[];
     },
   });
 
   const addToWatchlist = useMutation({
     mutationFn: (coin: Coin) =>
-      axios.post("/api/watchlist", {
+      axios.post("/api/v1/watchlist", {
         item: { id: coin.id, symbol: coin.symbol, name: coin.name },
       }),
     onSuccess: () =>
@@ -66,10 +76,36 @@ export default function Dashboard() {
 
   const removeFromWatchlist = useMutation({
     mutationFn: (id: string) =>
-      axios.delete(`/api/watchlist/${id}`),
+      axios.delete(`/api/v1/watchlist/${id}`),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: ["watchlist"] }),
   });
+
+  const handleTrade = async (coin: Coin, type: "buy" | "sell") => {
+    const amountStr = window.prompt(`How much ${coin.symbol.toUpperCase()} do you want to ${type}?`, "1");
+    if (!amountStr) return;
+    
+    const amount = parseFloat(amountStr);
+    if (isNaN(amount) || amount <= 0) {
+      alert("Please enter a valid amount");
+      return;
+    }
+
+    try {
+      await trade({
+        coinId: coin.id,
+        symbol: coin.symbol,
+        name: coin.name,
+        type,
+        amount,
+        priceAtTransaction: coin.current_price,
+      });
+      // Portfolio state is updated via React Query invalidate in usePortfolio
+    } catch (err: any) {
+      console.error("Trade execution failed:", err);
+      alert(err.response?.data?.error || "Trade failed");
+    }
+  };
 
   const filteredCoins = useMemo(() => {
     const filtered = coins.filter(
@@ -106,13 +142,13 @@ export default function Dashboard() {
     return coins.find((c: Coin) => c.id === selectedCoinId) || coins[0];
   }, [coins, selectedCoinId]);
 
-  const watchlistIds = watchlist.map((i: WatchlistItem) => i.id);
+  const watchlistIds = Array.isArray(watchlist) ? watchlist.map((i: WatchlistItem) => i.id) : [];
 
   return (
     <div className="min-h-screen bg-[#0A0A0B] text-zinc-300 font-sans">
       <Sidebar activeTab={activeTab} onChangeTab={setActiveTab} />
 
-      <main className="pl-64">
+      <main className="pl-64 focus:outline-none">
         <Header
           walletConnected={walletConnected}
           setWalletConnected={setWalletConnected}
@@ -122,17 +158,19 @@ export default function Dashboard() {
 
         {activeTab === "dashboard" ? (
           <div className="p-8 max-w-7xl mx-auto grid grid-cols-12 gap-8">
-            {/* Stats */}
-            <div className="col-span-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* ... stats and market section ... */}
+            <div className="col-span-12 grid grid-cols-1 md:grid-cols-4 gap-6">
+              <StatCard title="Wallet Balance" value={`$${balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`} change={0} icon={Activity} />
               <StatCard title="Global Market Cap" value="$2.48T" change={2.4} icon={TrendingUp} />
               <StatCard title="24h Volume" value="$84.2B" change={-1.2} icon={Activity} />
               <StatCard title="BTC Dominance" value="52.4%" change={0.8} icon={ShieldCheck} />
             </div>
 
-            {/* Market Section */}
             <div className="col-span-12 lg:col-span-8 space-y-6">
+              {/* Selected Coin Details and Chart */}
               <Card>
                 <div className="w-full p-6">
+                  {/* ... chart header ... */}
                   <div className="flex items-center gap-4 mb-4">
                     <div className="w-10 h-10 rounded-full bg-[#151619] border border-[#141414] flex items-center justify-center text-white font-bold">
                       {selectedCoinData?.symbol?.substring(0, 2).toUpperCase() || "$"}
@@ -168,33 +206,15 @@ export default function Dashboard() {
                             <stop offset="95%" stopColor={selectedCoinData?.price_change_percentage_24h >= 0 ? "#10b981" : "#ef4444"} stopOpacity={0} />
                           </linearGradient>
                         </defs>
-
-                        <CartesianGrid
-                          strokeDasharray="3 3"
-                          vertical={false}
-                          stroke="#141414"
-                        />
-
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#141414" />
                         <XAxis dataKey="time" hide />
-                        <YAxis
-                          hide
-                          domain={["auto", "auto"]}
-                        />
-
+                        <YAxis hide domain={["auto", "auto"]} />
                         <Tooltip
-                          contentStyle={{
-                            backgroundColor: "#151619",
-                            border: "1px solid #141414",
-                            borderRadius: "8px",
-                          }}
+                          contentStyle={{ backgroundColor: "#151619", border: "1px solid #141414", borderRadius: "8px" }}
                           itemStyle={{ color: selectedCoinData?.price_change_percentage_24h >= 0 ? "#10b981" : "#ef4444" }}
-                          formatter={(value: any) => {
-                            const numValue = typeof value === 'number' ? value : Number(value);
-                            return [`$${numValue.toLocaleString()}`, "Price"]
-                          }}
+                          formatter={(value: any) => [`$${Number(value).toLocaleString()}`, "Price"]}
                           labelFormatter={() => ""}
                         />
-
                         <Area
                           type="monotone"
                           dataKey="price"
@@ -209,27 +229,44 @@ export default function Dashboard() {
                 </div>
               </Card>
 
+              {/* Market Table */}
               <Card>
                 <MarketTable
                   coins={filteredCoins}
                   onAddToWatchlist={(c) => addToWatchlist.mutate(c)}
+                  onTrade={handleTrade}
                   watchlistIds={watchlistIds}
+                  holdings={holdings}
                   sortConfig={sortConfig}
                   onSort={handleSort}
                   selectedCoinId={selectedCoinId}
                   onRowClick={setSelectedCoinId}
+                  isTrading={isTrading}
                 />
               </Card>
             </div>
 
-            {/* Watchlist */}
+            {/* Sidebar/Watchlist */}
             <div className="col-span-12 lg:col-span-4 max-h-[calc(100vh-10rem)] overflow-y-auto pr-2 custom-scrollbar">
-              <WatchlistSidebar
-                items={watchlist}
-                onRemove={(id) => removeFromWatchlist.mutate(id)}
-              />
+              <WatchlistSidebar items={Array.isArray(watchlist) ? watchlist : []} onRemove={(id) => removeFromWatchlist.mutate(id)} />
             </div>
           </div>
+        ) : activeTab === "market" ? (
+          <MarketView
+            coins={coins}
+            filteredCoins={filteredCoins}
+            onAddToWatchlist={(c) => addToWatchlist.mutate(c)}
+            onTrade={handleTrade}
+            watchlistIds={watchlistIds}
+            holdings={holdings}
+            sortConfig={sortConfig}
+            onSort={handleSort}
+            selectedCoinId={selectedCoinId}
+            onRowClick={setSelectedCoinId}
+            isTrading={isTrading}
+          />
+        ) : activeTab === "portfolio" ? (
+          <PortfolioView />
         ) : activeTab === "activity" ? (
           <ActivityView />
         ) : activeTab === "trending" ? (
@@ -243,9 +280,9 @@ export default function Dashboard() {
               animate={{ opacity: 1, scale: 1 }}
               className="w-20 h-20 rounded-full bg-[#151619] border border-[#141414] flex items-center justify-center mb-6"
             >
-              {activeTab === "activity" && <Activity size={32} className="text-emerald-500" />}
-              {activeTab === "trending" && <TrendingUp size={32} className="text-emerald-500" />}
-              {activeTab === "settings" && <ShieldCheck size={32} className="text-emerald-500" />}
+              {(activeTab as string) === "activity" && <Activity size={32} className="text-emerald-500" />}
+              {(activeTab as string) === "trending" && <TrendingUp size={32} className="text-emerald-500" />}
+              {(activeTab as string) === "settings" && <ShieldCheck size={32} className="text-emerald-500" />}
             </motion.div>
             <h2 className="text-4xl font-black text-white mb-4 uppercase tracking-widest">{activeTab} View</h2>
             <p className="text-zinc-500 text-lg">This module is currently disabled or under development.</p>

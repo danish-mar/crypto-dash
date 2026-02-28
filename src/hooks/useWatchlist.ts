@@ -8,14 +8,14 @@ export const useWatchlist = () => {
     const { data: watchlist = [], isLoading } = useQuery({
         queryKey: ["watchlist"],
         queryFn: async () => {
-            const { data } = await axios.get("/api/watchlist");
+            const { data } = await axios.get("/api/v1/watchlist");
             return data as WatchlistItem[];
         },
     });
 
     const addMutation = useMutation({
         mutationFn: async (coin: Coin) => {
-            await axios.post("/api/watchlist", {
+            await axios.post("/api/v1/watchlist", {
                 item: { id: coin.id, symbol: coin.symbol, name: coin.name }
             });
         },
@@ -26,7 +26,7 @@ export const useWatchlist = () => {
 
     const removeMutation = useMutation({
         mutationFn: async (id: string) => {
-            await axios.delete(`/api/watchlist/${id}`);
+            await axios.delete(`/api/v1/watchlist/${id}`);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["watchlist"] });

@@ -27,12 +27,15 @@ export const ToggleSwitch = ({ label, description, enabled, onChange }: { label:
     </div>
 );
 
-export const StyledInput = ({ label, placeholder, type = "text", rightElement }: { label: string, placeholder?: string, type?: string, rightElement?: React.ReactNode }) => (
+export const StyledInput = ({ label, placeholder, type = "text", rightElement, value, onChange, name }: { label: string, placeholder?: string, type?: string, rightElement?: React.ReactNode, value?: string, onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void, name?: string }) => (
     <div className="flex flex-col gap-1.5">
         <label className="text-sm font-medium text-white">{label}</label>
         <div className="relative flex items-center">
             <input
                 type={type}
+                name={name}
+                value={value}
+                onChange={onChange}
                 placeholder={placeholder}
                 className="w-full bg-[#1A1B1E] border border-[#2A2B2E] rounded-lg px-4 py-2 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500/50 transition-colors"
             />
@@ -45,7 +48,7 @@ export const StyledInput = ({ label, placeholder, type = "text", rightElement }:
     </div>
 );
 
-export const ActionBtn = ({ children, variant = "primary", className = "" }: { children: React.ReactNode, variant?: "primary" | "secondary" | "danger", className?: string }) => {
+export const ActionBtn = ({ children, variant = "primary", className = "", onClick }: { children: React.ReactNode, variant?: "primary" | "secondary" | "danger", className?: string, onClick?: () => void }) => {
     const baseStyles = "px-4 py-2 rounded-lg text-sm font-medium transition-colors";
     const variants = {
         primary: "bg-emerald-500 text-[#0A0A0B] hover:bg-emerald-400",
@@ -54,7 +57,7 @@ export const ActionBtn = ({ children, variant = "primary", className = "" }: { c
     };
 
     return (
-        <button className={`${baseStyles} ${variants[variant]} ${className}`}>
+        <button onClick={onClick} className={`${baseStyles} ${variants[variant]} ${className}`}>
             {children}
         </button>
     );

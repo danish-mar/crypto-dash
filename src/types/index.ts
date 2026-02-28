@@ -21,4 +21,4 @@ export interface SortConfig {
   direction: "asc" | "desc";
 }
 
-export type TabType = "dashboard" | "activity" | "trending" | "settings";
+export type TabType = "dashboard" | "activity" | "trending" | "settings" | "portfolio" | "market";
