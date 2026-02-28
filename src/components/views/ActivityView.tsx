@@ -1,36 +1,9 @@
-import <Reaction</ReactION>, { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
+import { StatCard } from "../ui/StatCard";
+import { Activity, ShieldCheck, Zap, Filter } from "lucide-react";
 
-
-// --- Mock Data --- or something else , who knows
-
-const generateMockTransactions = (count: number): Transaction[] => {
-    const methods: Transaction["method"][] = ["Swap", "Send", "Mint", "Burn", "Approve"];
-    const statuses: Transaction["status"][] = ["Success", "Pending", "Failed"];
-    const coins = ["ETH", "USDC", "WBTC", "LINK", "UNI"];
-
-    return Array.from({ length: count }).map((_, i) => {
-        const method = methods[Math.floor(Math.random() * methods.length)];
-        const status = statuses[Math.floor(Math.random() * statuses.length)];
-        const coin = coins[Math.floor(Math.random() * coins.length)];
-        const valueNum = (Math.random() * 10).toFixed(4);
-
-        return {
-            id: `tx-${Date.now()}-${i}`,
-            hash: "0x" + Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join(''),
-            method,
-            status,
-            time: `${Math.floor(Math.random() * 60)} mins ago`,
-            value: `${valueNum} ${coin}`,
-            usdValue: `$${(parseFloat(valueNum) * 2000).toLocaleString(undefined, { maximumFractionDigits: 2 })}`,
-        };
-    });
-};
-
-c
-    const filteredTransactions = transactions.filter(tx => {
-        if (filterMethod !== "All" && tx.method !== filterMethod) return false;
-        return true;
-    });
+export const ActivityView = () => {
+    const [filterMethod, setFilterMethod] = useState("All");
 
     return (
         <div className="p-8 max-w-7xl mx-auto flex flex-col gap-8">
@@ -66,20 +39,17 @@ c
                                     <svg className="fill-current h-4 w-4 text-zinc-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" /></svg>
                                 </div>
                             </div>
-                                        {range}
-                                    </button>
-                                ))}
-                            </div>
-                     
+                        </div>
+                    </div>
                 </div>
 
                 {/* Sidebar: Live Feed */}
                 <div className="col-span-12 lg:col-span-4 max-h-[calc(100vh-16rem)] flex flex-col">
-                    <LiveFeedSidebar blocks={MOCK_BLOCKS} />
+                    <div className="flex-1 overflow-y-auto">
+                        {/* Live Feed Component */}
+                    </div>
                 </div>
             </div>
         </div>
-        </div>
-        
     );
 };
