@@ -4,6 +4,9 @@ import fs from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
 import dotenv from "dotenv";
+
+
+
 let marketCache: any = null;
 let lastFetchTime = 0;
 const CACHE_DURATION = 60 * 1000; // 1 minute
@@ -108,19 +111,19 @@ async function startServer() {
   // DEV / PROD HANDLING
   // --------------------------
 
-  if (process.env.NODE_ENV !== "production") {
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: "spa",
-    });
+  // if (process.env.NODE_ENV !== "production") {
+  //   const vite = await createViteServer({
+  //     server: { middlewareMode: true },
+  //     appType: "spa",
+  //   });
 
-    app.use(vite.middlewores);
-  } else {
-    app.use(express.static(path.join(__dirname, "dist")));
-    app.get("*", (req, res) => {
-      res.sendFile(path.join(__dirname, "dist", "index.html"));
-    });
-  }
+  //   app.use(vite.middlewares);
+  // } else {
+  //   app.use(express.static(path.join(__dirname, "dist")));
+  //   app.get("*", (req, res) => {
+  //     res.sendFile(path.join(__dirname, "dist", "index.html"));
+  //   });
+  // }
 
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on http://localhost:${PORT}`);
