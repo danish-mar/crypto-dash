@@ -1,0 +1,7 @@
+--2026-02-28 11:21:24--  https://cryptologos.cc/logos/neo-neo-logo.svg
+Loaded CA certificate '/etc/ssl/certs/ca-certificates.crt'
+Resolving cryptologos.cc (cryptologos.cc)... 2606:4700:3034::ac43:bc9d, 2606:4700:3037::6815:5c46, 104.21.92.70, ...
+Connecting to cryptologos.cc (cryptologos.cc)|2606:4700:3034::ac43:bc9d|:443... connected.
+HTTP request sent, awaiting response... 403 Forbidden
+2026-02-28 11:21:25 ERROR 403: Forbidden.
+
