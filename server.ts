@@ -4,6 +4,7 @@ import fs from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
 import dotenv from "dotenv";
+import rateLimit from "express-rate-limit";
 
 
 
@@ -21,6 +22,27 @@ async function startServer() {
   const PORT = 3000;
 
   app.use(express.json());
+
+  // Global limiter (100 requests per minute per IP)
+  const globalLimiter = rateLimit({
+    windowMs: 1 * 60 * 1000,
+    max: 100,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+      error: "Too many requests. Please try again later.",
+    },
+  });
+
+  // Stricter limiter for market API (20 per minute)
+  const marketLimiter = rateLimit({
+    windowMs: 1 * 60 * 1000,
+    max: 20,
+    message: {
+      error: "Too many market requests. Slow down.",
+    },
+  });
+
 
   // --------------------------
   // DATABASE HELPERS
